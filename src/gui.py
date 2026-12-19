@@ -17,7 +17,7 @@ from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
 for _p in (_HERE, Path.home() / ".local" / "lib"):
-    if (_p / "epson_photo_batch").is_dir():
+    if (_p / "scansmart_linux").is_dir():
         sys.path.insert(0, str(_p))
         break
 import gi  # noqa: E402
@@ -25,9 +25,9 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Gtk, Gdk, GLib, Gio, Pango, GdkPixbuf  # noqa: E402
 from PIL import Image  # noqa: E402
-from epson_photo_batch import core  # noqa: E402
+from scansmart_linux import core  # noqa: E402
 
-CONFIG_PATH = Path.home() / ".config" / "epson-photo-batch" / "config.json"
+CONFIG_PATH = Path.home() / ".config" / "scansmart-linux" / "config.json"
 DEFAULT_OUTDIR = str(Path.home() / "图片" / "照片批量扫描")
 DEFAULTS = {
     "dpi": 300,
@@ -58,8 +58,13 @@ CSS = """
 
 def load_config():
     cfg = dict(DEFAULTS)
+    path = CONFIG_PATH
+    if not path.exists():  # 兼容旧品牌 epson-photo-batch 的配置
+        old = Path.home() / ".config" / "epson-photo-batch" / "config.json"
+        if old.exists():
+            path = old
     try:
-        cfg.update(json.loads(CONFIG_PATH.read_text(encoding="utf-8")))
+        cfg.update(json.loads(path.read_text(encoding="utf-8")))
     except (OSError, ValueError):
         pass
     return cfg
@@ -77,7 +82,7 @@ def clean_prefix(text):
 
 class App(Gtk.Application):
     def __init__(self):
-        super().__init__(application_id="org.local.EpsonPhotoBatch")
+        super().__init__(application_id="org.local.ScanSmartLinux")
         self.cfg = load_config()
         self.cards = {}          # Path -> {"child", "pic", "label"}
         self.last_batch = []
@@ -95,9 +100,9 @@ class App(Gtk.Application):
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
-        win = Gtk.ApplicationWindow(application=self, title="照片批量扫描")
+        win = Gtk.ApplicationWindow(application=self, title="照片批量扫描（ScanSmart Linux）")
         win.set_default_size(1020, 700)
-        win.set_icon_name("epson-photo-batch")
+        win.set_icon_name("scansmart-linux")
         win.connect("destroy", lambda *_: setattr(self, "alive", False))
         self.win = win
 
@@ -386,7 +391,7 @@ class App(Gtk.Application):
         self.status_label.set_text(
             f"本批保存 {len(saved)} 张（{names}）。放下一批照片，直接点「扫描下一批」。")
         if shutil.which("notify-send"):
-            subprocess.run(["notify-send", "-a", "照片批量扫描", "-i", "epson-photo-batch",
+            subprocess.run(["notify-send", "-a", "ScanSmart Linux", "-i", "scansmart-linux",
                             "扫描完成", f"已保存 {len(saved)} 张照片，可放下一批继续扫描。"],
                            check=False)
 

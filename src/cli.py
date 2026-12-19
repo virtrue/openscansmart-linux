@@ -4,13 +4,13 @@
 
 不依赖任何第三方扫描软件：采集走系统已安装的 epsonscan2 (SANE) 驱动，
 分张逻辑为本地自研（白底背景泛洪 + 连通域），逐张精裁复用 Epson 官方引擎。
-图形界面版见 epson-photo-batch-gui（开始菜单「照片批量扫描」）。
+图形界面版见 scansmart-linux-gui（开始菜单「照片批量扫描」）。
 
 用法:
-  epson-photo-batch                 # 扫描玻璃板并自动分张，结果存入 ~/图片/照片批量扫描/<时间戳>/
-  epson-photo-batch --dpi 600       # 指定分辨率
-  epson-photo-batch --input a.png   # 不扫描，直接对已有整版图分张
-  epson-photo-batch --no-open       # 结束后不打开结果文件夹
+  scansmart-linux                 # 扫描玻璃板并自动分张，结果存入 ~/图片/照片批量扫描/<时间戳>/
+  scansmart-linux --dpi 600       # 指定分辨率
+  scansmart-linux --input a.png   # 不扫描，直接对已有整版图分张
+  scansmart-linux --no-open       # 结束后不打开结果文件夹
 """
 import argparse
 import os
@@ -21,10 +21,10 @@ from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
 for _p in (_HERE, Path.home() / ".local" / "lib"):
-    if (_p / "epson_photo_batch").is_dir():
+    if (_p / "scansmart_linux").is_dir():
         sys.path.insert(0, str(_p))
         break
-from epson_photo_batch import core  # noqa: E402
+from scansmart_linux import core  # noqa: E402
 from PIL import Image  # noqa: E402
 
 

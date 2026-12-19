@@ -1,22 +1,19 @@
-# 照片批量扫描 epson-photo-batch
+# scansmart-linux
 
-把 Epson 平板扫描仪变成 Linux 上的"老照片批量数字化工位"：
-一次放多张、按一次键，直接得到逐张裁好、摆正、连续编号的电子照片。
+Epson ScanSmart 在 Linux 上缺失的"多照片批量扫描"能力的开源替代。
+非官方项目，与 Epson 无关联；Epson / ScanSmart 商标仅用于描述兼容性。
 
-Batch digitizing of paper photos on Epson flatbeds under Linux: place several
-photos, press once, get individually cropped / deskewed / oriented files with
-continuous numbering. GTK4 foolproof UI + CLI + .deb packaging.
+An open-source fill-in for the multi-photo batch scanning that Epson's official
+Linux software lacks (Windows ScanSmart has it). Unofficial; not affiliated with
+Epson. Trademarks used only to describe compatibility.
 
 ## 为什么做这个
 
-纸质老照片数字化的时间主要不花在扫描上，而花在重复劳动上：逐张扫描、手动裁切、
-手动旋转、手动起名。Windows 平台的 ScanSmart 能"放多张、自动分张"，但 Epson 官方
-Linux 驱动只把整版玻璃扫成一张图，没有分张能力；Wine / 虚拟机跑 Windows 版受驱动
-限制走不通，第三方商业扫描软件付费且闭源。
-
-本软件在**原生 Linux** 上补齐这条链路：复用官方驱动的采集与裁切算法保证兼容和画质，
-自研分张与流水线把人工操作压缩到"放照片、点扫描"两个动作，并顺带解决老照片的
-褪色、颗粒、逆光、方向问题。
+Windows 上的 ScanSmart 可以"玻璃板放多张照片、一次扫描、自动分张"；Epson 官方
+Linux 驱动 / Scan 2 却只把整版扫成一张图，没有分张能力。Wine / 虚拟机跑 Windows
+版受驱动限制走不通，第三方商业扫描软件付费且闭源。于是有了本项目：在原生 Linux
+上把这条链路补齐，让 Linux 用户获得与 ScanSmart 同等的批量扫描体验，把逐张扫描、
+手动裁切、手动旋转、手动起名的重复劳动压缩到"放照片、点扫描"两个动作。
 
 ## 主要功能与原理
 
@@ -54,13 +51,14 @@ OpenCV Haar 正脸检测，四个方向试测、采用认出人脸的方向，�
 
 ```bash
 ./build.sh                                   # 生成 .deb
-sudo apt install ./build/epson-photo-batch_*.deb
+sudo apt install ./build/scansmart-linux_*.deb
 ```
 
-菜单「照片批量扫描」启动：放好照片 → 点「开始扫描」→ 检查 / 旋转 / 删除 →
-放下一批继续。卸载 `sudo apt remove epson-photo-batch`（照片与配置保留）。
+菜单「ScanSmart Linux · 照片批量扫描」启动：放好照片 → 点「开始扫描」→
+检查 / 旋转 / 删除 → 放下一批继续。卸载 `sudo apt remove scansmart-linux`
+（照片与配置保留；旧品牌 epson-photo-batch 的配置自动兼容读取）。
 
-命令行：`epson-photo-batch --dpi 600`（整版扫描分张）或 `--input 整版.png`（离线分张）。
+命令行：`scansmart-linux --dpi 600`（整版扫描分张）或 `--input 整版.png`（离线分张）。
 
 ## 测试
 

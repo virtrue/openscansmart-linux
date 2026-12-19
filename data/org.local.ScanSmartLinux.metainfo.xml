@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.local.ScanSmartLinux</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>ScanSmart Linux · 照片批量扫描（非官方）</name>
+  <name xml:lang="en">ScanSmart Linux · Photo Batch Scan (unofficial)</name>
+  <summary>Epson ScanSmart 缺失的 Linux 多照片批量扫描替代：自动分张/纠偏/裁切，编号连续</summary>
+  <summary xml:lang="en">Open-source fill-in for Epson ScanSmart's missing Linux multi-photo batch scanning</summary>
+  <description>
+    <p>Epson 官方 Linux 软件没有 Windows ScanSmart 的"放多张、自动分张"能力。本项目在原生 Linux 补齐：整版一次扫描，自动分张、纠偏、紧致裁切、人脸转正、老照片修复，编号连续不覆盖。非官方项目，与 Epson 无关联；Epson / ScanSmart 商标仅用于描述兼容性。</p>
+    <p xml:lang="en">Epson's official Linux software lacks the multi-photo auto-split feature of Windows ScanSmart. This project fills the gap natively on Linux: one whole-bed scan, automatic split, deskew, tight crop, face orient, old-photo restoration, continuous numbering. Unofficial; not affiliated with Epson. Trademarks used only to describe compatibility.</p>
+  </description>
+  <launchable type="desktop-id">org.local.ScanSmartLinux.desktop</launchable>
+  <pkgname>scansmart-linux</pkgname>
+  <icon type="stock">scansmart-linux</icon>
+  <categories>
+    <category>Graphics</category>
+    <category>Scanning</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+</component>

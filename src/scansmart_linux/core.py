@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """照片批量扫描核心逻辑：官方 Epson 驱动整版扫描 -> 自动分张 / 纠偏 / 裁切。
 
-CLI（epson-photo-batch）与 GUI（epson-photo-batch-gui）共用本模块。
+CLI（scansmart-linux）与 GUI（scansmart-linux-gui）共用本模块。
 采集走系统已安装的 epsonscan2 (SANE) 驱动；“把多张分开”为本地自研
 （白底背景泛洪 + 连通域）；逐张纸边检测/纠偏/裁切复用 Epson 官方 Linux
 插件引擎 libesimp2.so（ABI 来自 epsonscan2 开源部分 ESIMP2Wrapper.h，
@@ -378,8 +378,8 @@ def _face_cascade(cv2):
         candidates.append(os.path.join(data.haarcascades, "haarcascade_frontalface_default.xml"))
     candidates += [
         "/usr/share/opencv4/haarcascades/haarcascade_frontalface_default.xml",
-        "/usr/share/epson-photo-batch/haarcascade_frontalface_default.xml",
-        str(Path.home() / ".local" / "share" / "epson-photo-batch" / "haarcascade_frontalface_default.xml"),
+        "/usr/share/scansmart-linux/haarcascade_frontalface_default.xml",
+        str(Path.home() / ".local" / "share" / "scansmart-linux" / "haarcascade_frontalface_default.xml"),
     ]
     for p in candidates:
         if os.path.exists(p):
