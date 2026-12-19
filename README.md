@@ -1,68 +1,79 @@
 # 照片批量扫描 epson-photo-batch
 
-Batch-scan multiple photos on an Epson flatbed (Perfection V19II etc.) under Linux —
-one whole-bed scan, automatic per-photo split / deskew / tight crop, face auto-orient,
-optional old-photo restoration, continuous numbering that never overwrites.
-Foolproof GTK4 pipeline UI + CLI. 中文说明见下。
+把 Epson 平板扫描仪变成 Linux 上的"老照片批量数字化工位"：
+一次放多张、按一次键，直接得到逐张裁好、摆正、连续编号的电子照片。
 
-玻璃板一次放多张照片 → 官方 Epson 驱动整版扫描 → 本地自动分张 →
-Epson 官方 Linux 插件引擎逐张纸边检测 / 纠偏 / 紧致裁切 → 人脸自动转正 →
-可选老照片修复（褪色 / 颗粒降噪 / 背光 / 锐化）→ 编号跨批次连续保存、不覆盖。
+Batch digitizing of paper photos on Epson flatbeds under Linux: place several
+photos, press once, get individually cropped / deskewed / oriented files with
+continuous numbering. GTK4 foolproof UI + CLI + .deb packaging.
 
-GTK4 傻瓜式流水线：准备扫描 → 扫描 → 展示 → 保存 → 自动回到准备。
-配置（dpi / 色彩 / 格式 / 质量 / 输出目录 / 前缀 / 各开关）弹窗设置、永久保存。
+## 为什么做这个
 
-## 依赖 / Requirements
+纸质老照片数字化的时间主要不花在扫描上，而花在重复劳动上：逐张扫描、手动裁切、
+手动旋转、手动起名。Windows 平台的 ScanSmart 能"放多张、自动分张"，但 Epson 官方
+Linux 驱动只把整版玻璃扫成一张图，没有分张能力；Wine / 虚拟机跑 Windows 版受驱动
+限制走不通，第三方商业扫描软件付费且闭源。
 
-开源依赖（.deb 的 `Depends` 自动安装）：`python3-gi`、GTK4、Pillow、numpy、OpenCV、`sane-utils`。
+本软件在**原生 Linux** 上补齐这条链路：复用官方驱动的采集与裁切算法保证兼容和画质，
+自研分张与流水线把人工操作压缩到"放照片、点扫描"两个动作，并顺带解决老照片的
+褪色、颗粒、逆光、方向问题。
 
-**Epson 官方驱动需另行安装**（专有软件，本仓库不分发）：
+## 主要功能与原理
+
+**1. 整版一次扫描，自动分张**
+采集走官方 `epsonscan2` SANE 驱动。分张用本地视觉：从四边泛洪标记连通的白底，
+剩余连通域即每张照片，靠"白色间隙"区分彼此——因此摆放要求照片间隔 ≥2 cm、
+离玻璃边 ≥6 mm、合盖白底。
+
+**2. 逐张纠偏与紧致裁切**
+通过 ctypes 直接调用 Epson 官方 Linux 插件引擎 `libesimp2.so`（与 Windows
+ScanSmart 同族算法，ABI 来自 epsonscan2 开源部分）：纸边检测 → 倾角估计 →
+旋转纠偏 → 紧致裁切。引擎缺失时回退本地直线拟合纠偏，功能不中断。
+
+**3. 傻瓜式流水线与连续编号**
+状态机"准备 → 扫描 → 展示 → 保存 → 自动回到准备"，无需学习。编号取输出目录
+已有最大编号续排，跨批次、跨重启连续且不覆盖旧文件。分辨率 / 色彩 / 格式 /
+质量 / 目录 / 前缀等配置弹窗设置、永久保存。
+
+**4. 人脸自动转正**
+OpenCV Haar 正脸检测，四个方向试测、采用认出人脸的方向，省去逐张手动旋转；
+无人脸的照片保持原样，仍可一键左转 / 右转（缩略图即时响应，全分辨率后台写回）。
+
+**5. 老照片修复（可选，与 ScanSmart 同为 OpenCV 路线）**
+褪色修复＝逐通道自动对比度＋饱和度恢复；颗粒降噪＝非局部均值；
+背光校正＝亮度通道 CLAHE；锐化＝USM。新照片全关即可。
+
+**6. 原生打包与质量保障**
+.deb 一键安装、自动装齐开源依赖，软件中心可见、可图形化卸载；核心与 GUI 全流程
+自动化测试（虚拟屏 + 真实键鼠冒烟）。Epson 专有驱动不随包分发，缺失时友好提示。
+
+## 安装与使用
+
+前置：Epson 官方 Linux 驱动（专有，另行安装）
 <https://support.epson.net/linux/en/epsonscan2.html>
-安装后提供 `epsonscan2` SANE 后端与 `libesimp2.so` 精裁引擎（ABI 取自 epsonscan2
-开源部分的 `ESIMP2Wrapper.h`）。引擎缺失时自动回退本地裁切；无驱动时给出友好提示。
-
-## 构建与安装 / Build & Install
 
 ```bash
-./build.sh                          # 生成 build/epson-photo-batch_<ver>_amd64.deb
+./build.sh                                   # 生成 .deb
 sudo apt install ./build/epson-photo-batch_*.deb
 ```
 
-菜单「照片批量扫描」启动 GUI（桌面入口文件名与 Wayland app_id 一致：
-`org.local.EpsonPhotoBatch.desktop`）；命令行 `epson-photo-batch --help`。
-卸载：`sudo apt remove epson-photo-batch`（用户照片与配置保留）。
-包带 AppStream 元数据，可在 GNOME"软件"中心看到并图形化卸载。
+菜单「照片批量扫描」启动：放好照片 → 点「开始扫描」→ 检查 / 旋转 / 删除 →
+放下一批继续。卸载 `sudo apt remove epson-photo-batch`（照片与配置保留）。
 
-## 自动化测试 / Tests
+命令行：`epson-photo-batch --dpi 600`（整版扫描分张）或 `--input 整版.png`（离线分张）。
+
+## 测试
 
 ```bash
-python3 tests/test_core.py                      # 核心无头测试（合成图，自包含）
-# 可选：用真实正脸照片加测人脸转正像素级还原
-EPB_FACE_PHOTO=/path/to/face.jpg python3 tests/test_core.py
-
-Xvfb :99 -screen 0 1280x800x24 &                # GUI 测试需虚拟屏 + xdotool + scrot
-DISPLAY=:99 GDK_BACKEND=x11 python3 tests/test_gui.py   # mock 扫描仪，走真实信号路径
-# 回归已安装版本：
-EPB_SRC=/usr/lib/epson-photo-batch python3 tests/test_core.py
-EPB_GUI=/usr/lib/epson-photo-batch/gui.py DISPLAY=:99 GDK_BACKEND=x11 python3 tests/test_gui.py
+python3 tests/test_core.py        # 核心无头断言（合成图自包含）
+Xvfb :99 -screen 0 1280x800x24 &  # GUI 全流程需虚拟屏 + xdotool + scrot
+DISPLAY=:99 GDK_BACKEND=x11 python3 tests/test_gui.py
 ```
 
-## 目录 / Layout
+可选 `EPB_FACE_PHOTO=正脸照片.jpg` 加测人脸转正像素级还原。
 
-- `src/gui.py` / `src/cli.py`：GTK4 界面 / 命令行入口
-- `src/epson_photo_batch/core.py`：共用核心（扫描 / 分张 / 引擎 / 修复 / 编号）
-- `data/`：桌面入口、AppStream 元数据、图标 SVG（PNG 构建时生成）、人脸模型
-- `debian/`：control / postinst；`build.sh`：dpkg-deb 直打，无需 debhelper
-- `tests/`：核心 + GUI 全流程自动化断言
+## 第三方与许可
 
-## 第三方声明 / Third-party notices
-
-- `data/haarcascade_frontalface_default.xml`：OpenCV 开源人脸模型数据
-  （OpenCV 项目，Apache-2.0 / BSD 许可），随包分发用于人脸转正。
-- Epson `epsonscan2` 驱动与 `libesimp2.so` / `libesdtr.so` 引擎为 Epson 专有软件，
-  **不包含在本仓库**；运行时动态调用系统已安装副本，缺失即回退。
-- 图标为本项目原创 SVG（MIT）。
-
-## 许可 / License
-
-MIT（见 `LICENSE`）。
+- 人脸模型数据来自 OpenCV（Apache-2.0 / BSD），随包分发；
+- Epson 驱动与引擎为专有软件，**不包含在本仓库**，运行时调用系统已安装副本；
+- 本项目代码与图标：MIT（见 `LICENSE`）。
