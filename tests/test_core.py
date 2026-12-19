@@ -6,17 +6,17 @@ import sys
 import tempfile
 from pathlib import Path
 
-# 默认测工程源码；EPB_SRC 可指向已安装位置（如 /usr/lib/scansmart-linux）
+# 默认测工程源码；EPB_SRC 可指向已安装位置（如 /usr/lib/openscansmart-linux）
 for _p in ([Path(os.environ["EPB_SRC"])] if os.environ.get("EPB_SRC") else []) + [
         Path(__file__).resolve().parents[1] / "src",
-        Path("/usr/lib/scansmart-linux"),
+        Path("/usr/lib/openscansmart-linux"),
         Path.home() / ".local/lib"]:
-    if (_p / "scansmart_linux").is_dir():
+    if (_p / "openscansmart_linux").is_dir():
         sys.path.insert(0, str(_p))
         break
 import numpy as np
 from PIL import Image
-from scansmart_linux import core
+from openscansmart_linux import core
 
 R = []
 

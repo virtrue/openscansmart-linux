@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=ScanSmart Linux · 照片批量扫描（非官方）
-Name[en]=ScanSmart Linux · Photo Batch Scan (unofficial)
+Name=OpenScanSmart Linux · 照片批量扫描（非官方）
+Name[en]=OpenScanSmart Linux · Photo Batch Scan (unofficial)
 Comment=Epson ScanSmart 缺失的 Linux 多照片批量扫描替代：自动分张/纠偏/裁切，编号连续保存
-Exec=scansmart-linux-gui
-TryExec=scansmart-linux-gui
-Icon=scansmart-linux
+Exec=openscansmart-linux-gui
+TryExec=openscansmart-linux-gui
+Icon=openscansmart-linux
 Terminal=false
 Categories=Graphics;Scanning;
 Keywords=scan;photo;epson;scansmart;扫描;照片;

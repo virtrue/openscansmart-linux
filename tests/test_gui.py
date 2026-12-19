@@ -18,11 +18,11 @@ from pathlib import Path
 # GUI 路径：EPB_GUI 环境变量 > 工程源码 > 已安装 > 开发态
 _GUI_CANDS = ([Path(os.environ["EPB_GUI"])] if os.environ.get("EPB_GUI") else []) + [
     Path(__file__).resolve().parents[1] / "src" / "gui.py",
-    Path("/usr/lib/scansmart-linux/gui.py"),
-    Path.home() / ".local/bin/scansmart-linux-gui"]
+    Path("/usr/lib/openscansmart-linux/gui.py"),
+    Path.home() / ".local/bin/openscansmart-linux-gui"]
 GUI = str(next(p for p in _GUI_CANDS if p.exists()))
 for _p in (Path(GUI).resolve().parent, Path.home() / ".local/lib"):
-    if (_p / "scansmart_linux").is_dir():
+    if (_p / "openscansmart_linux").is_dir():
         sys.path.insert(0, str(_p))
         break
 import gi
@@ -31,7 +31,7 @@ gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Gtk, GLib
 from PIL import Image
 import numpy as np
-from scansmart_linux import core
+from openscansmart_linux import core
 
 TMP = Path(tempfile.mkdtemp(prefix="epb-gui-test-"))
 OUT = TMP / "test-out"
@@ -67,7 +67,7 @@ def fake_scan(dpi, mode="Color", log=None):
 core.scan_bed = fake_scan
 
 app = m.App()
-app.set_application_id("org.local.ScanSmartLinuxTest")
+app.set_application_id("org.local.OpenScanSmartLinuxTest")
 app.cfg.update(outdir=str(OUT), prefix="tphoto", dpi=300, format="png",
                orient=False, deskew=True, enhance=False, denoise=False,
                backlight=False, unsharp=False)

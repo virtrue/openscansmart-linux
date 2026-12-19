@@ -1,11 +1,11 @@
-Package: scansmart-linux
+Package: openscansmart-linux
 Version: 1.0.0
 Section: graphics
 Priority: optional
 Architecture: amd64
 Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0, gir1.2-gdkpixbuf-2.0, python3-pil, python3-numpy, python3-opencv, sane-utils
 Maintainer: virtrue <virtrue@users.noreply.github.com>
-Description: ScanSmart Linux · 照片批量扫描（非官方）
+Description: OpenScanSmart Linux · 照片批量扫描（非官方）
  Epson 官方 Linux 软件没有 Windows ScanSmart 的"放多张、自动分张"能力，
  本项目在原生 Linux 补齐：整版扫描自动分张 / 纠偏 / 紧致裁切，
  人脸自动转正、老照片修复（褪色 / 降噪 / 背光 / 锐化），

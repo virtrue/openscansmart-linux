@@ -1,4 +1,4 @@
-# scansmart-linux
+# openscansmart-linux
 
 Epson ScanSmart 在 Linux 上缺失的"多照片批量扫描"能力的开源替代。
 非官方项目，与 Epson 无关联；Epson / ScanSmart 商标仅用于描述兼容性。
@@ -51,14 +51,14 @@ OpenCV Haar 正脸检测，四个方向试测、采用认出人脸的方向，�
 
 ```bash
 ./build.sh                                   # 生成 .deb
-sudo apt install ./build/scansmart-linux_*.deb
+sudo apt install ./build/openscansmart-linux_*.deb
 ```
 
-菜单「ScanSmart Linux · 照片批量扫描」启动：放好照片 → 点「开始扫描」→
-检查 / 旋转 / 删除 → 放下一批继续。卸载 `sudo apt remove scansmart-linux`
+菜单「OpenScanSmart Linux · 照片批量扫描」启动：放好照片 → 点「开始扫描」→
+检查 / 旋转 / 删除 → 放下一批继续。卸载 `sudo apt remove openscansmart-linux`
 （照片与配置保留；旧品牌 epson-photo-batch 的配置自动兼容读取）。
 
-命令行：`scansmart-linux --dpi 600`（整版扫描分张）或 `--input 整版.png`（离线分张）。
+命令行：`openscansmart-linux --dpi 600`（整版扫描分张）或 `--input 整版.png`（离线分张）。
 
 ## 测试
 
