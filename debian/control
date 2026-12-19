@@ -1,0 +1,14 @@
+Package: epson-photo-batch
+Version: 1.0.3
+Section: graphics
+Priority: optional
+Architecture: amd64
+Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0, gir1.2-gdkpixbuf-2.0, python3-pil, python3-numpy, python3-opencv, sane-utils
+Maintainer: virtrue <virtrue@users.noreply.github.com>
+Description: 照片批量扫描（Epson 自动分张）
+ 整版玻璃板一次扫描多张照片，自动分张 / 纠偏 / 紧致裁切，
+ 人脸自动转正、老照片修复（褪色 / 降噪 / 背光 / 锐化），
+ 编号跨批次连续、不覆盖旧照片。GTK4 图形界面 + 命令行。
+ 采集复用 Epson 官方 epsonscan2 (SANE) 驱动；逐张精裁复用其
+ Linux 插件引擎，引擎缺失时自动回退本地裁切。
+ 官方驱动需另行安装：https://support.epson.net/linux/en/epsonscan2.html

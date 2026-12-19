@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=照片批量扫描（Epson 自动分张）
+Name[en]=Photo Batch Scan (Epson auto-split)
+Comment=整版扫描多张照片，自动分张/纠偏/裁切，编号连续保存
+Exec=epson-photo-batch-gui
+TryExec=epson-photo-batch-gui
+Icon=epson-photo-batch
+Terminal=false
+Categories=Graphics;Scanning;
+Keywords=scan;photo;epson;扫描;照片;

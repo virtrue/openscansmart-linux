@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+if ! dpkg -s epsonscan2 >/dev/null 2>&1; then
+    echo "提示：未检测到 Epson 官方驱动 epsonscan2。"
+    echo "请从 https://support.epson.net/linux/en/epsonscan2.html 下载安装官方 Linux 驱动，"
+    echo "否则无法采集扫描（分张引擎会自动回退本地裁切）。"
+fi
+exit 0
