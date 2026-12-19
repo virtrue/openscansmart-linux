@@ -4,7 +4,7 @@
 
 不依赖任何第三方扫描软件：采集走系统已安装的 epsonscan2 (SANE) 驱动，
 分张逻辑为本地自研（白底背景泛洪 + 连通域），逐张精裁复用 Epson 官方引擎。
-图形界面版见 openscansmart-linux-gui（开始菜单「照片批量扫描」）。
+图形界面版见 openscansmart-linux-gui（开始菜单「OpenScanSmart」）。
 
 用法:
   openscansmart-linux                 # 扫描玻璃板并自动分张，结果存入 ~/图片/照片批量扫描/<时间戳>/
@@ -24,12 +24,13 @@ for _p in (_HERE, Path.home() / ".local" / "lib"):
     if (_p / "openscansmart_linux").is_dir():
         sys.path.insert(0, str(_p))
         break
-from openscansmart_linux import core  # noqa: E402
+from openscansmart_linux import core, __version__  # noqa: E402
 from PIL import Image  # noqa: E402
 
 
 def main():
     ap = argparse.ArgumentParser(description="Epson 整版扫描自动分张（官方驱动 + 本地分张）")
+    ap.add_argument("--version", action="version", version=f"OpenScanSmart {__version__}")
     ap.add_argument("--dpi", type=int, default=300)
     ap.add_argument("--input", help="已有整版扫描图（跳过扫描）")
     ap.add_argument("--output", help="输出目录（默认 ~/图片/照片批量扫描/<时间戳>）")

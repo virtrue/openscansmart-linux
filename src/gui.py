@@ -25,7 +25,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Gtk, Gdk, GLib, Gio, Pango, GdkPixbuf  # noqa: E402
 from PIL import Image  # noqa: E402
-from openscansmart_linux import core  # noqa: E402
+from openscansmart_linux import core, __version__  # noqa: E402
 
 CONFIG_PATH = Path.home() / ".config" / "openscansmart-linux" / "config.json"
 DEFAULT_OUTDIR = str(Path.home() / "图片" / "照片批量扫描")
@@ -110,6 +110,9 @@ class App(Gtk.Application):
         self.settings_btn = Gtk.Button(label="⚙ 设置")
         self.settings_btn.connect("clicked", lambda *_: self.settings_dialog.present())
         header.pack_start(self.settings_btn)
+        self.about_btn = Gtk.Button(label="ⓘ 关于")
+        self.about_btn.connect("clicked", lambda *_: self.about_dialog.present())
+        header.pack_start(self.about_btn)
         open_btn = Gtk.Button(label="📂 打开文件夹")
         open_btn.connect("clicked", lambda *_: subprocess.run(
             ["xdg-open", str(Path(self.cfg["outdir"]).expanduser())], check=False))
@@ -124,6 +127,7 @@ class App(Gtk.Application):
         win.set_child(root)
 
         self._build_settings_dialog()
+        self._build_about_dialog()
 
         status_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         self.spinner = Gtk.Spinner()
@@ -157,9 +161,14 @@ class App(Gtk.Application):
         self.undo_btn.connect("clicked", lambda *_: self.undo_last_batch())
         self.hint_label = Gtk.Label(xalign=1, hexpand=True, wrap=True)
         self.hint_label.add_css_class("hint")
+        # 输出目录入口：右下角独立按钮，一眼可见可点，无需进设置
+        self.outdir_btn = Gtk.Button(label="📁 更改目录")
+        self.outdir_btn.set_tooltip_text("选择照片保存到的文件夹，编号自动连续、不覆盖")
+        self.outdir_btn.connect("clicked", self._choose_dir)
         bottom.append(self.scan_btn)
         bottom.append(self.undo_btn)
         bottom.append(self.hint_label)
+        bottom.append(self.outdir_btn)
         root.append(bottom)
 
         self.refresh_hint()
@@ -221,61 +230,67 @@ class App(Gtk.Application):
         self.quality_spin.connect("value-changed", lambda s: self._set("quality", int(s.get_value())))
         row(4, "JPEG 质量", self.quality_spin)
 
-        dir_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        self.dir_entry = Gtk.Entry(text=self.cfg["outdir"], hexpand=True)
-        self.dir_entry.connect("changed", lambda e: self._set("outdir", e.get_text()))
-        choose = Gtk.Button(label="选择…")
-        choose.connect("clicked", self._choose_dir)
-        dir_box.append(self.dir_entry)
-        dir_box.append(choose)
-        row(5, "输出目录", dir_box, "所有批次都存到这一个目录，编号自动连续、不覆盖旧照片。")
-
         self.prefix_entry = Gtk.Entry(text=self.cfg["prefix"])
         self.prefix_entry.connect("changed", lambda e: self._set("prefix", clean_prefix(e.get_text())))
-        row(6, "文件名前缀", self.prefix_entry, "例如 photo → photo_001.jpg、photo_002.jpg …")
+        row(5, "文件名前缀", self.prefix_entry, "例如 photo → photo_001.jpg、photo_002.jpg …")
 
         deskew = Gtk.Switch(active=self.cfg["deskew"])
         deskew.set_halign(Gtk.Align.START)
         deskew.connect("notify::active", lambda s, *_: self._set("deskew", s.get_active()))
-        row(7, "自动纠偏", deskew, "用 Epson 官方引擎检测纸边并摆正、紧致裁切。")
+        row(6, "自动纠偏", deskew, "用 Epson 官方引擎检测纸边并摆正、紧致裁切。")
 
         enh = Gtk.Switch(active=self.cfg["enhance"])
         enh.set_halign(Gtk.Align.START)
         enh.connect("notify::active", lambda s, *_: self._set("enhance", s.get_active()))
-        row(8, "褪色修复", enh, "自动对比度 + 饱和度恢复，改善褪色 / 发灰的老照片；新照片建议关闭。")
+        row(7, "褪色修复", enh, "自动对比度 + 饱和度恢复，改善褪色 / 发灰的老照片；新照片建议关闭。")
 
         ori = Gtk.Switch(active=self.cfg.get("orient", True))
         ori.set_halign(Gtk.Align.START)
         ori.connect("notify::active", lambda s, *_: self._set("orient", s.get_active()))
-        row(9, "自动转正", ori, "人脸识别：四个方向试检测，转到认出人脸的方向；"
+        row(8, "自动转正", ori, "人脸识别：四个方向试检测，转到认出人脸的方向；"
                                "无人脸的照片保持原样，仍可手动左转 / 右转。")
 
         dn = Gtk.Switch(active=self.cfg.get("denoise", False))
         dn.set_halign(Gtk.Align.START)
         dn.connect("notify::active", lambda s, *_: self._set("denoise", s.get_active()))
-        row(10, "颗粒降噪", dn, "OpenCV 非局部均值降噪，去老照片颗粒 / 扫描噪点；稍慢。")
+        row(9, "颗粒降噪", dn, "OpenCV 非局部均值降噪，去老照片颗粒 / 扫描噪点；稍慢。")
 
         bl = Gtk.Switch(active=self.cfg.get("backlight", False))
         bl.set_halign(Gtk.Align.START)
         bl.connect("notify::active", lambda s, *_: self._set("backlight", s.get_active()))
-        row(11, "背光校正", bl, "提亮暗部（CLAHE），适合逆光 / 脸部偏暗的照片。")
+        row(10, "背光校正", bl, "提亮暗部（CLAHE），适合逆光 / 脸部偏暗的照片。")
 
         us = Gtk.Switch(active=self.cfg.get("unsharp", False))
         us.set_halign(Gtk.Align.START)
         us.connect("notify::active", lambda s, *_: self._set("unsharp", s.get_active()))
-        row(12, "锐化", us, "USM 锐化让细节更清晰；建议与降噪同开。")
+        row(11, "锐化", us, "USM 锐化让细节更清晰；建议与降噪同开。")
 
         note = Gtk.Label(xalign=0, wrap=True,
-                         label="摆放要点：照片之间 ≥2 cm 间隙、离玻璃边 ≥6 mm、合盖白底。"
+                         label="输出目录用主界面右下角「📁 更改目录」按钮调整，所有批次编号自动连续、不覆盖旧照片。"
+                               "摆放要点：照片之间 ≥2 cm 间隙、离玻璃边 ≥6 mm、合盖白底。"
                                "含人脸的照片会自动转正；无人脸时可在结果里一键左转 / 右转。")
         note.add_css_class("dim")
-        grid.attach(note, 0, 13, 2, 1)
+        grid.attach(note, 0, 12, 2, 1)
         settings_scroll.set_child(grid)
         dlg.get_content_area().append(settings_scroll)
         dlg.add_button("完成", Gtk.ResponseType.CLOSE)
         dlg.connect("response", lambda d, *_: d.hide())
         dlg.connect("close-request", lambda d: (d.hide(), True)[1])
         self.settings_dialog = dlg
+
+    def _build_about_dialog(self):
+        dlg = Gtk.AboutDialog(transient_for=self.win, modal=True)
+        dlg.set_program_name("OpenScanSmart")
+        dlg.set_version(__version__)
+        dlg.set_comments("Epson ScanSmart 缺失的 Linux 多照片批量扫描开源替代"
+                         "（非官方，与 Epson 无关联）。")
+        dlg.set_website("https://github.com/virtrue/openscansmart-linux")
+        dlg.set_website_label("GitHub 仓库")
+        dlg.set_copyright("© 2026 virtrue")
+        dlg.set_license_type(Gtk.License.MIT_X11)
+        dlg.set_logo_icon_name("openscansmart-linux")
+        dlg.connect("close-request", lambda d: (d.hide(), True)[1])
+        self.about_dialog = dlg
 
     # ---------- 配置 ----------
     def _set(self, key, value):
@@ -285,7 +300,7 @@ class App(Gtk.Application):
         self.refresh_hint()
 
     def _choose_dir(self, *_):
-        dlg = Gtk.FileChooserNative.new("选择输出目录", self.settings_dialog,
+        dlg = Gtk.FileChooserNative.new("选择输出目录", self.win,
                                         Gtk.FileChooserAction.SELECT_FOLDER, "_选择", "_取消")
         cur = Path(self.cfg["outdir"]).expanduser()
         if cur.is_dir():
@@ -295,8 +310,11 @@ class App(Gtk.Application):
 
     def _dir_chosen(self, dlg, response):
         if response == Gtk.ResponseType.ACCEPT and dlg.get_file():
-            self.dir_entry.set_text(dlg.get_file().get_path())
+            self._apply_outdir(dlg.get_file().get_path())
         dlg.destroy()
+
+    def _apply_outdir(self, path):
+        self._set("outdir", path)
 
     def refresh_hint(self):
         out = Path(self.cfg["outdir"]).expanduser()
@@ -318,6 +336,7 @@ class App(Gtk.Application):
         self.scan_btn.set_sensitive(True)
         self.scan_btn.set_label("扫描下一批" if self.cards else "开始扫描")
         self.settings_grid.set_sensitive(True)
+        self.outdir_btn.set_sensitive(True)
         self.undo_btn.set_sensitive(bool(self.last_batch))
         n = len(self.cards)
         if n:
@@ -338,6 +357,7 @@ class App(Gtk.Application):
         self.scan_btn.set_label("扫描中…")
         self.undo_btn.set_sensitive(False)
         self.settings_grid.set_sensitive(False)
+        self.outdir_btn.set_sensitive(False)
         self.spinner.start()
         self.status_label.set_text("正在扫描整版玻璃板，请稍候（约十几秒）…")
         cfg = dict(self.cfg)

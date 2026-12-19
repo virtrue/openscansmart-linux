@@ -1,7 +1,9 @@
 #!/bin/bash
-# 构建 openscansmart-linux_1.0.2_amd64.deb（无需 debhelper，dpkg-deb 直打）
+# 构建 .deb（无需 debhelper，dpkg-deb 直打）
+# 版本号唯一来源：src/openscansmart_linux/__init__.py 的 __version__
 set -e
 cd "$(dirname "$0")"
+VER=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/openscansmart_linux/__init__.py)
 R=build/root
 rm -rf build
 mkdir -p "$R/DEBIAN" "$R/usr/bin" "$R/usr/lib/openscansmart-linux/openscansmart_linux" \
@@ -11,6 +13,7 @@ for s in 16 32 48 64 128 256; do
     mkdir -p "$R/usr/share/icons/hicolor/${s}x${s}/apps"
 done
 cp debian/control debian/postinst "$R/DEBIAN/"
+sed -i "s/^Version: .*/Version: ${VER}/" "$R/DEBIAN/control"
 chmod 755 "$R/DEBIAN/postinst"
 install -m 755 src/gui.py "$R/usr/lib/openscansmart-linux/gui.py"
 install -m 755 src/cli.py "$R/usr/lib/openscansmart-linux/cli.py"
@@ -46,5 +49,5 @@ mkdir -p "$R/usr/share/metainfo"
 install -m 644 data/org.local.OpenScanSmart.metainfo.xml "$R/usr/share/metainfo/"
 install -m 644 data/haarcascade_frontalface_default.xml "$R/usr/share/openscansmart-linux/"
 install -m 644 README.md "$R/usr/share/doc/openscansmart-linux/"
-dpkg-deb --build --root-owner-group "$R" build/openscansmart-linux_1.0.2_amd64.deb
-echo "OK: $(realpath build/openscansmart-linux_1.0.2_amd64.deb)"
+dpkg-deb --build --root-owner-group "$R" "build/openscansmart-linux_${VER}_amd64.deb"
+echo "OK: $(realpath "build/openscansmart-linux_${VER}_amd64.deb")"

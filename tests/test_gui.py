@@ -28,7 +28,7 @@ for _p in (Path(GUI).resolve().parent, Path.home() / ".local/lib"):
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("GdkPixbuf", "2.0")
-from gi.repository import Gtk, GLib
+from gi.repository import Gtk, GLib, Gio
 from PIL import Image
 import numpy as np
 from openscansmart_linux import core
@@ -145,15 +145,19 @@ def s0():
     g = app.settings_grid
     g.get_child_at(1, 1).set_active_id("600")
     check("dpi persisted", app.cfg["dpi"] == 600 and cfg_disk()["dpi"] == 600)
-    g.get_child_at(1, 7).set_active(False)
+    g.get_child_at(1, 6).set_active(False)
     check("switch persisted", cfg_disk()["deskew"] is False)
-    g.get_child_at(1, 7).set_active(True)
+    g.get_child_at(1, 6).set_active(True)
     g.get_child_at(1, 3).set_active_id("jpeg")
     check("jpeg enables quality", app.quality_spin.get_sensitive())
     g.get_child_at(1, 3).set_active_id("png")
     check("png disables quality", not app.quality_spin.get_sensitive())
     g.get_child_at(1, 1).set_active_id("300")
-    app.dir_entry.set_text(str(OUT))
+    check("no outdir row in settings", g.get_child_at(0, 5) is not None
+          and "前缀" in g.get_child_at(0, 5).get_label())
+    app._apply_outdir(str(OUT))
+    check("outdir persisted", cfg_disk()["outdir"] == str(OUT))
+    check("hint shows outdir", str(OUT) in app.hint_label.get_text())
     app.prefix_entry.set_text("tphoto")
     app.settings_dialog.response(Gtk.ResponseType.CLOSE)
     check("dialog closes", not app.settings_dialog.get_visible())
@@ -161,9 +165,19 @@ def s0():
     check("dialog reopens w/ state", app.settings_dialog.get_visible()
           and g.get_child_at(1, 1).get_active_id() == "300")
     app.settings_dialog.response(Gtk.ResponseType.CLOSE)
+    app.about_btn.emit("clicked")
+    check("about opens", app.about_dialog.get_visible())
+    check("about version", app.about_dialog.get_version() == m.__version__)
+    check("about repo", app.about_dialog.get_website()
+          == "https://github.com/virtrue/openscansmart-linux")
+    check("about copyright", "virtrue" in app.about_dialog.get_copyright())
+    app.about_dialog.emit("close-request")
+    check("about closes", not app.about_dialog.get_visible())
+    check("outdir button explicit", "更改目录" in app.outdir_btn.get_label())
     app.scan_btn.emit("clicked")
     check("busy disables scan", not app.scan_btn.get_sensitive())
     check("busy disables settings", not app.settings_grid.get_sensitive())
+    check("busy disables outdir", not app.outdir_btn.get_sensitive())
     wait(lambda: len(app.cards) == 2 and not app.busy, s1)
 
 
@@ -175,6 +189,7 @@ def s1():
     check("empty label hidden", not app.empty_label.get_visible())
     check("status 2 photos", "2 张" in app.status_label.get_text())
     check("ready re-enables", app.scan_btn.get_sensitive() and app.settings_grid.get_sensitive())
+    check("ready re-enables outdir", app.outdir_btn.get_sensitive())
     check("scan label next", app.scan_btn.get_label() == "扫描下一批")
     path = sorted(app.cards)[0]
     info = app.cards[path]
@@ -244,7 +259,35 @@ def s9():
 def s10():
     check("fail restores ready", app.scan_btn.get_sensitive())
     alert_button("好").emit("clicked")
-    wait(lambda: alert_button("好") is None, s11)
+    wait(lambda: alert_button("好") is None, s10b)
+
+
+# ---------- S10b 目录选择响应逻辑（stub 对话框；native portal 在虚拟屏外进程） ----------
+def s10b():
+    class FakeDlg:
+        def __init__(self, path):
+            self._f = Gio.File.new_for_path(path)
+            self.destroyed = False
+
+        def get_file(self):
+            return self._f
+
+        def destroy(self):
+            self.destroyed = True
+
+    other = TMP / "other-out"
+    other.mkdir(exist_ok=True)
+    dlg = FakeDlg(str(other))
+    app._dir_chosen(dlg, Gtk.ResponseType.CANCEL)
+    check("cancel keeps outdir", app.cfg["outdir"] == str(OUT) and dlg.destroyed)
+    dlg2 = FakeDlg(str(other))
+    app._dir_chosen(dlg2, Gtk.ResponseType.ACCEPT)
+    check("accept applies outdir", app.cfg["outdir"] == str(other)
+          and cfg_disk()["outdir"] == str(other))
+    check("hint follows outdir", str(other) in app.hint_label.get_text())
+    app._apply_outdir(str(OUT))
+    check("outdir restored", app.cfg["outdir"] == str(OUT))
+    s11()
 
 
 # ---------- S11 窗口缩放 + 小窗下的设置弹窗 ----------
