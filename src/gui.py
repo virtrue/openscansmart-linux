@@ -100,7 +100,7 @@ class App(Gtk.Application):
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
-        win = Gtk.ApplicationWindow(application=self, title="照片批量扫描（OpenScanSmart Linux）")
+        win = Gtk.ApplicationWindow(application=self, title="OpenScanSmart")
         win.set_default_size(1020, 700)
         win.set_icon_name("openscansmart-linux")
         win.connect("destroy", lambda *_: setattr(self, "alive", False))
@@ -391,7 +391,7 @@ class App(Gtk.Application):
         self.status_label.set_text(
             f"本批保存 {len(saved)} 张（{names}）。放下一批照片，直接点「扫描下一批」。")
         if shutil.which("notify-send"):
-            subprocess.run(["notify-send", "-a", "OpenScanSmart Linux", "-i", "openscansmart-linux",
+            subprocess.run(["notify-send", "-a", "OpenScanSmart", "-i", "openscansmart-linux",
                             "扫描完成", f"已保存 {len(saved)} 张照片，可放下一批继续扫描。"],
                            check=False)
 

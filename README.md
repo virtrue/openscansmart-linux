@@ -54,7 +54,7 @@ OpenCV Haar 正脸检测，四个方向试测、采用认出人脸的方向，�
 sudo apt install ./build/openscansmart-linux_*.deb
 ```
 
-菜单「OpenScanSmart Linux · 照片批量扫描」启动：放好照片 → 点「开始扫描」→
+菜单「OpenScanSmart」启动：放好照片 → 点「开始扫描」→
 检查 / 旋转 / 删除 → 放下一批继续。卸载 `sudo apt remove openscansmart-linux`
 （照片与配置保留；旧品牌 epson-photo-batch 的配置自动兼容读取）。
 

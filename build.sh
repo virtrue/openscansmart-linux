@@ -1,5 +1,5 @@
 #!/bin/bash
-# 构建 openscansmart-linux_1.0.0_amd64.deb（无需 debhelper，dpkg-deb 直打）
+# 构建 openscansmart-linux_1.0.1_amd64.deb（无需 debhelper，dpkg-deb 直打）
 set -e
 cd "$(dirname "$0")"
 R=build/root
@@ -46,5 +46,5 @@ mkdir -p "$R/usr/share/metainfo"
 install -m 644 data/org.local.OpenScanSmartLinux.metainfo.xml "$R/usr/share/metainfo/"
 install -m 644 data/haarcascade_frontalface_default.xml "$R/usr/share/openscansmart-linux/"
 install -m 644 README.md "$R/usr/share/doc/openscansmart-linux/"
-dpkg-deb --build --root-owner-group "$R" build/openscansmart-linux_1.0.0_amd64.deb
-echo "OK: $(realpath build/openscansmart-linux_1.0.0_amd64.deb)"
+dpkg-deb --build --root-owner-group "$R" build/openscansmart-linux_1.0.1_amd64.deb
+echo "OK: $(realpath build/openscansmart-linux_1.0.1_amd64.deb)"

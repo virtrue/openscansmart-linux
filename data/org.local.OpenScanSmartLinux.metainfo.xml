@@ -3,8 +3,8 @@
   <id>org.local.OpenScanSmartLinux</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
-  <name>OpenScanSmart Linux · 照片批量扫描（非官方）</name>
-  <name xml:lang="en">OpenScanSmart Linux · Photo Batch Scan (unofficial)</name>
+  <name>OpenScanSmart</name>
+  <name xml:lang="en">OpenScanSmart</name>
   <summary>Epson ScanSmart 缺失的 Linux 多照片批量扫描替代：自动分张/纠偏/裁切，编号连续</summary>
   <summary xml:lang="en">Open-source fill-in for Epson ScanSmart's missing Linux multi-photo batch scanning</summary>
   <description>

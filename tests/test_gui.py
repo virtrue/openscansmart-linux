@@ -250,7 +250,7 @@ def s10():
 # ---------- S11 窗口缩放 + 小窗下的设置弹窗 ----------
 def s11():
     state["fail"] = None
-    wid = subprocess.run(["xdotool", "search", "--name", "照片批量扫描"],
+    wid = subprocess.run(["xdotool", "search", "--name", "OpenScanSmart"],
                          capture_output=True, text=True).stdout.split()[0]
     subprocess.run(["xdotool", "windowsize", wid, "900", "500"], check=True)
     wait(lambda: app.win.get_allocated_height() <= 520, s12)
