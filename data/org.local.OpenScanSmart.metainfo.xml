@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>org.local.OpenScanSmartLinux</id>
+  <id>org.local.OpenScanSmart</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <name>OpenScanSmart</name>
@@ -11,7 +11,7 @@
     <p>Epson 官方 Linux 软件没有 Windows ScanSmart 的"放多张、自动分张"能力。本项目在原生 Linux 补齐：整版一次扫描，自动分张、纠偏、紧致裁切、人脸转正、老照片修复，编号连续不覆盖。非官方项目，与 Epson 无关联；Epson / ScanSmart 商标仅用于描述兼容性。</p>
     <p xml:lang="en">Epson's official Linux software lacks the multi-photo auto-split feature of Windows ScanSmart. This project fills the gap natively on Linux: one whole-bed scan, automatic split, deskew, tight crop, face orient, old-photo restoration, continuous numbering. Unofficial; not affiliated with Epson. Trademarks used only to describe compatibility.</p>
   </description>
-  <launchable type="desktop-id">org.local.OpenScanSmartLinux.desktop</launchable>
+  <launchable type="desktop-id">org.local.OpenScanSmart.desktop</launchable>
   <pkgname>openscansmart-linux</pkgname>
   <icon type="stock">openscansmart-linux</icon>
   <categories>

@@ -67,7 +67,7 @@ def fake_scan(dpi, mode="Color", log=None):
 core.scan_bed = fake_scan
 
 app = m.App()
-app.set_application_id("org.local.OpenScanSmartLinuxTest")
+app.set_application_id("org.local.OpenScanSmartTest")
 app.cfg.update(outdir=str(OUT), prefix="tphoto", dpi=300, format="png",
                orient=False, deskew=True, enhance=False, denoise=False,
                backlight=False, unsharp=False)

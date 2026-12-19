@@ -82,7 +82,7 @@ def clean_prefix(text):
 
 class App(Gtk.Application):
     def __init__(self):
-        super().__init__(application_id="org.local.OpenScanSmartLinux")
+        super().__init__(application_id="org.local.OpenScanSmart")
         self.cfg = load_config()
         self.cards = {}          # Path -> {"child", "pic", "label"}
         self.last_batch = []
